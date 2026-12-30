@@ -66,7 +66,7 @@ The image starts from an official EL8 source RPM, updates the spec for the targe
 | Argument | Meaning | Default |
 | --- | --- | --- |
 | `ALMALINUX_VERSION` | Target major version (`9` or `10`) | `9` |
-| `ICINGA_VERSION` | Icinga 2 tag to download and package | `2.16.5` |
+| `ICINGA_VERSION` | Icinga 2 tag to download and package | `2.16.7` |
 | `ICINGA_SRPM_VERSION` | Bundled source RPM version | `2.14.3` |
 
 `docker-compose.yml` defines two services:
@@ -113,7 +113,17 @@ docker run --rm --privileged \
 
 `--privileged` is required for `mock`. Without a volume, packages stay in `/root/rpmbuild/RPMS/` inside the container.
 
-### Publish a release
+### Automatic builds
+
+The **Build RPMs for new Icinga 2 releases** workflow checks [Icinga 2 releases](https://github.com/Icinga/icinga2/releases) daily. When a new version has no `v<version>` release here yet, it builds the EL9 and EL10 RPMs, creates the release and deploys the yum repo.
+
+Build a specific version by hand (also useful to retry a failed build):
+
+```bash
+gh workflow run build.yml -f version=2.16.7
+```
+
+### Publish a release manually
 
 Attach both EL9 and EL10 RPMs when both builds succeeded. Tag the release to match `ICINGA_VERSION` (for example `v2.16.5`).
 
